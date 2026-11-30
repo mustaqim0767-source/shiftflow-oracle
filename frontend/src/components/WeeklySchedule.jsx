@@ -16,6 +16,7 @@ export default function WeeklySchedule({ currentUser }) {
   const [recommendations, setRecommendations] = useState([]);
   const [loadingRec, setLoadingRec] = useState(false);
   const [toast, setToast] = useState({ type: '', message: '' });
+  const [sortOrder, setSortOrder] = useState('desc');
 
   useEffect(() => {
     loadOutlets();
@@ -92,6 +93,12 @@ export default function WeeklySchedule({ currentUser }) {
     );
   };
 
+  const sortedSchedules = [...schedules].sort((a, b) => {
+    const dateA = new Date(a.tanggal_shift || a.TANGGAL_SHIFT);
+    const dateB = new Date(b.tanggal_shift || b.TANGGAL_SHIFT);
+    return sortOrder === 'desc' ? dateB - dateA : dateA - dateB;
+  });
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
@@ -116,6 +123,13 @@ export default function WeeklySchedule({ currentUser }) {
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            onClick={() => setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc')}
+            className="px-3 py-2 text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-300 transition cursor-pointer"
+          >
+            Urutkan: {sortOrder === 'desc' ? 'Terbaru ↓' : 'Terlama ↑'}
+          </button>
         </div>
       </div>
 
@@ -160,7 +174,7 @@ export default function WeeklySchedule({ currentUser }) {
                   <td colSpan="6" className="py-8 text-center text-slate-400">Tidak ada jadwal shift ditemukan.</td>
                 </tr>
               ) : (
-                schedules.map((item) => (
+                sortedSchedules.map((item) => (
                   <tr key={item.schedule_id} className="hover:bg-slate-50/80 transition">
                     <td className="py-3.5 px-4 font-medium text-slate-900">{item.tanggal_shift}</td>
                     <td className="py-3.5 px-4 text-slate-600">{item.nama_outlet}</td>
