@@ -21,7 +21,7 @@ export default function LoginPage({ onLoginSuccess }) {
 
   const quickFill = (roleEmail) => {
     setEmail(roleEmail);
-    setPassword('shift123');
+    setPassword('rolePassword');
   };
 
   return (
@@ -76,14 +76,14 @@ export default function LoginPage({ onLoginSuccess }) {
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => quickFill('karyawan1@shiftflow.id')}
+              onClick={() => quickFill('karyawan1@shiftflow.id', 'shift123')}
               className="py-2 px-3 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer"
             >
               Karyawan (Darussalam)
             </button>
             <button
               type="button"
-              onClick={() => quickFill('owner@shiftflow.id')}
+              onClick={() => quickFill('owner@shiftflow.id', 'owner123')}
               className="py-2 px-3 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer"
             >
               Owner (Manajer)
