@@ -19,9 +19,9 @@ export default function LoginPage({ onLoginSuccess }) {
     }
   };
 
-  const quickFill = (roleEmail) => {
+  const quickFill = (roleEmail, rolePassword) => {
     setEmail(roleEmail);
-    setPassword('rolePassword');
+    setPassword(rolePassword);
   };
 
   return (
