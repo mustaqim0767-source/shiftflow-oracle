@@ -2,21 +2,26 @@ import { useState } from 'react';
 import { loginUser } from '../services/api';
 
 export default function LoginPage({ onLoginSuccess }) {
-  const [email, setEmail] = useState('karyawan1@tukarjaga.id');
-  const [password, setPassword] = useState('123456');
+  const [email, setEmail] = useState('karyawan1@shiftflow.id');
+  const [password, setPassword] = useState('shift123');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    const userData = await loginUser(email, password);
-    setLoading(false);
-    onLoginSuccess(userData);
+    try {
+      const userData = await loginUser(email, password);
+      onLoginSuccess(userData);
+    } catch (error) {
+      alert(error.message || 'Login gagal, periksa email dan kata sandi.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const quickFill = (roleEmail) => {
     setEmail(roleEmail);
-    setPassword('123456');
+    setPassword('shift123');
   };
 
   return (
@@ -71,14 +76,14 @@ export default function LoginPage({ onLoginSuccess }) {
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => quickFill('karyawan1@tukarjaga.id')}
+              onClick={() => quickFill('karyawan1@shiftflow.id')}
               className="py-2 px-3 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer"
             >
               Karyawan (Darussalam)
             </button>
             <button
               type="button"
-              onClick={() => quickFill('owner@tukarjaga.id')}
+              onClick={() => quickFill('owner@shiftflow.id')}
               className="py-2 px-3 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer"
             >
               Owner (Manajer)
