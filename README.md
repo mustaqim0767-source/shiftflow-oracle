@@ -81,3 +81,59 @@ Buat user/schema database (misalnya `DB_SHIFT`) pada `XEPDB1` dengan hak akses `
    ```bash
    cd backend
    npm install
+   ```
+2. Buat file `.env` di dalam folder `backend/` dan isi dengan konfigurasi Oracle Database:
+   ```env
+   PORT=3000
+   DB_USER=DB_SHIFT
+   DB_PASSWORD=<password_oracle_anda>
+   DB_CONNECT_STRING=localhost:1521/XEPDB1
+   ```
+3. Jalankan server backend:
+   ```bash
+   node server.js
+   ```
+   Server API akan aktif di `http://localhost:3000` setelah koneksi *pool* Oracle berhasil diinisialisasi.
+
+---
+
+### 3. Menjalankan Frontend
+
+1. Buka terminal baru, masuk ke direktori `frontend/`, lalu pasang dependensi dan jalankan server Vite:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+2. Buka aplikasi melalui browser di **`http://localhost:5173`**.
+
+---
+
+## Ringkasan Endpoint API Utama
+
+| Method | Endpoint | Keterangan | Objek Oracle Terkait |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Cek status server & koneksi Oracle | Connection Pool |
+| `POST` | `/api/auth/login` | Autentikasi pengguna (`OWNER` / `KARYAWAN`) | Tabel `USERS` |
+| `GET` | `/api/outlets` | Daftar cabang outlet | Tabel `OUTLETS` |
+| `GET` | `/api/shifts/weekly` | Jadwal shift mingguan (filter per outlet) | `SHIFT_SCHEDULES` |
+| `GET` | `/api/shifts/:id/recommendations` | Rekomendasi pengganti shift | `FN_REKOMENDASI_PENGGANTI` |
+| `POST` | `/api/shifts/claim` | Klaim shift kosong (*row-level lock*) | `SP_CLAIM_SHIFT` |
+| `GET` / `POST` | `/api/swaps` | Lihat & ajukan tukar shift antar-karyawan | Tabel `SHIFT_SWAPS` |
+| `POST` | `/api/swaps/:id/approve` | Persetujuan tukar shift atomik (Owner) | `SP_SWAP_SHIFT` |
+| `POST` | `/api/swaps/:id/reject` | Penolakan pengajuan tukar shift (Owner) | Tabel `SHIFT_SWAPS` |
+| `GET` | `/api/rekap-jam-kerja` | Rekap beban jam kerja mingguan karyawan | View `V_REKAP_JAM_KERJA` |
+| `GET` | `/api/shifts/history` | Jejak audit perubahan jadwal otomatis | Trigger & `SHIFT_HISTORY` |
+
+---
+
+## Tantangan Teknis & Solusi
+
+- **Mutating Table Error (`ORA-04091`) pada Validasi Jadwal:** Validasi batas maksimal 40 jam/minggu dan anti-bentrok memerlukan pembacaan ulang tabel `SHIFT_SCHEDULES` saat proses `INSERT`/`UPDATE` berlangsung. Solusinya menggunakan **Compound Trigger (`trg_validasi_jadwal`)** yang menampung baris terdampak pada fase `FOR EACH ROW` dan memvalidasinya secara aman pada fase `AFTER STATEMENT`.
+- **Race Condition saat Klaim Shift Kosong:** Dua karyawan berpotensi mengklaim *open shift* yang sama secara bersamaan. Solusinya menerapkan *pessimistic row-level locking* (`SELECT ... FOR UPDATE`) di dalam prosedur `SP_CLAIM_SHIFT`.
+
+---
+
+## Deklarasi Penggunaan AI
+
+Pengembangan proyek ini memanfaatkan AI sebagai alat bantu teknis untuk menyusun kerangka awal antarmuka React, membantu *debugging* sintaks PL/SQL Oracle (`Compound Trigger` dan `Pipelined Table Function`), serta merapikan dokumentasi. Seluruh rancangan skema relasional, aturan bisnis, kueri SQL/PL/SQL, konfigurasi *connection pool*, dan alur aplikasi telah ditinjau, diuji secara langsung pada Oracle Database 21c XE, serta dipahami oleh seluruh anggota kelompok.
