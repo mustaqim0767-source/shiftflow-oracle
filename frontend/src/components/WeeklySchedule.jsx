@@ -151,6 +151,49 @@ export default function WeeklySchedule({ currentUser }) {
         </div>
       )}
 
+      {/* Panel Rekomendasi Pengganti (Output Oracle Function) */}
+      {selectedShift && (
+        <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-amber-950">
+                Rekomendasi Pengganti untuk {selectedShift.nama_shift} ({selectedShift.tanggal_shift})
+              </h3>
+              <p className="text-xs text-amber-800">
+                Kandidat disaring otomatis berdasarkan batas maksimal 40 jam/minggu dan jeda istirahat minimal 8 jam.
+              </p>
+            </div>
+            <button
+              onClick={() => setSelectedShift(null)}
+              className="px-2.5 py-1 text-xs font-semibold bg-white border border-amber-200 rounded-lg text-amber-900 hover:bg-amber-100 cursor-pointer"
+            >
+              Tutup
+            </button>
+          </div>
+
+          {loadingRec ? (
+            <p className="text-xs text-amber-700">Menghitung kelayakan kandidat dari Oracle...</p>
+          ) : recommendations.length === 0 ? (
+            <p className="text-xs text-amber-800">Tidak ada kandidat pengganti yang memenuhi syarat kuota dan jeda istirahat.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {recommendations.map((rec) => (
+                <div key={rec.user_id} className="bg-white p-3.5 rounded-lg border border-amber-200 shadow-2xs">
+                  <div className="font-bold text-slate-900 text-sm">{rec.nama_lengkap}</div>
+                  <div className="text-xs text-slate-600 mt-1">
+                    Jam Terpakai: <span className="font-semibold">{rec.jam_terpakai}j</span> | Sisa Kuota:{' '}
+                    <span className="font-semibold text-emerald-700">{rec.sisa_kuota_jam}j</span>
+                  </div>
+                  <div className="mt-2 text-[11px] font-medium text-amber-800 bg-amber-100/70 px-2 py-1 rounded">
+                    {rec.status_kelayakan}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -219,48 +262,7 @@ export default function WeeklySchedule({ currentUser }) {
         </div>
       </div>
 
-      {/* Panel Rekomendasi Pengganti (Output Oracle Function) */}
-      {selectedShift && (
-        <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-amber-950">
-                Rekomendasi Pengganti untuk {selectedShift.nama_shift} ({selectedShift.tanggal_shift})
-              </h3>
-              <p className="text-xs text-amber-800">
-                Kandidat disaring otomatis berdasarkan batas maksimal 40 jam/minggu dan jeda istirahat minimal 8 jam.
-              </p>
-            </div>
-            <button
-              onClick={() => setSelectedShift(null)}
-              className="px-2.5 py-1 text-xs font-semibold bg-white border border-amber-200 rounded-lg text-amber-900 hover:bg-amber-100 cursor-pointer"
-            >
-              Tutup
-            </button>
-          </div>
-
-          {loadingRec ? (
-            <p className="text-xs text-amber-700">Menghitung kelayakan kandidat dari Oracle...</p>
-          ) : recommendations.length === 0 ? (
-            <p className="text-xs text-amber-800">Tidak ada kandidat pengganti yang memenuhi syarat kuota dan jeda istirahat.</p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {recommendations.map((rec) => (
-                <div key={rec.user_id} className="bg-white p-3.5 rounded-lg border border-amber-200 shadow-2xs">
-                  <div className="font-bold text-slate-900 text-sm">{rec.nama_lengkap}</div>
-                  <div className="text-xs text-slate-600 mt-1">
-                    Jam Terpakai: <span className="font-semibold">{rec.jam_terpakai}j</span> | Sisa Kuota:{' '}
-                    <span className="font-semibold text-emerald-700">{rec.sisa_kuota_jam}j</span>
-                  </div>
-                  <div className="mt-2 text-[11px] font-medium text-amber-800 bg-amber-100/70 px-2 py-1 rounded">
-                    {rec.status_kelayakan}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      
     </div>
   );
 }

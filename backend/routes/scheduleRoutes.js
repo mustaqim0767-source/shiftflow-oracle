@@ -152,8 +152,8 @@ router.get('/shifts/history', async (req, res) => {
       FROM shift_history h
       JOIN shift_schedules s ON h.schedule_id = s.schedule_id
       JOIN shift_templates st ON s.template_id = st.template_id
-      LEFT JOIN users ul ON h.user_id_lama = ul.user_id
-      LEFT JOIN users ub ON h.user_id_baru = ub.user_id
+      LEFT JOIN users u_lama ON h.user_lama_id = u_lama.user_id
+      LEFT JOIN users u_baru ON h.user_baru_id = u_baru.user_id
       ORDER BY h.waktu_perubahan DESC
       FETCH FIRST 50 ROWS ONLY
     `);
