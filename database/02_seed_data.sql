@@ -55,7 +55,7 @@ BEGIN
 
     -- 3. Insert USERS (1 Owner + 10 Karyawan)
     INSERT INTO USERS (outlet_id, nama_lengkap, email, password_hash, role, max_jam_mingguan)
-    VALUES (v_outlet1_id, 'Budi Santoso', 'owner@shiftflow.id', '$2b$10$dummyhashowner123456', 'OWNER', 48.0);
+    VALUES (v_outlet1_id, 'Budi Santoso', 'owner@shiftflow.id', 'owner123', 'OWNER', 48.0);
 
     FOR i IN 1..10 LOOP
         IF i <= 6 THEN
@@ -74,7 +74,7 @@ BEGIN
                 ELSE 'Karyawan Uji ' || i
             END,
             'karyawan' || i || '@shiftflow.id',
-            '$2b$10$dummyhashuser' || i || '123456',
+            'shift123' || i || '123456',
             'KARYAWAN',
             40.0
         )
